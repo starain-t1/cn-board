@@ -1,0 +1,51 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  background: #f4f6f9;
+  color: #1f2933;
+}
+header {
+  background: #002a5c;            /* 명지 네이비 */
+  color: #fff;
+  padding: 24px 32px;
+}
+header h1 { margin: 0; font-size: 26px; }
+header .sub { margin: 6px 0 0; opacity: .8; font-size: 14px; }
+main {
+  max-width: 900px;
+  margin: 24px auto;
+  background: #fff;
+  border-radius: 10px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 8px; border-bottom: 1px solid #e5e9f0; text-align: left; }
+th { background: #f0f3f8; font-size: 14px; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: #f7f9fc; }
+.col-id { width: 70px; }
+.col-author { width: 120px; }
+.col-date { width: 170px; }
+button {
+  border: 1px solid #c9d2de; background: #fff; padding: 8px 16px;
+  border-radius: 6px; cursor: pointer; font-size: 14px;
+}
+button.primary { background: #0062cc; border-color: #0062cc; color: #fff; }
+button.danger { background: #fff; border-color: #d64545; color: #d64545; }
+.actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+label { display: block; margin-bottom: 12px; font-weight: 600; font-size: 14px; }
+input, textarea {
+  display: block; width: 100%; margin-top: 6px; padding: 10px;
+  border: 1px solid #c9d2de; border-radius: 6px; font: inherit; font-weight: 400;
+}
+.meta { color: #6b7785; font-size: 13px; }
+.content { white-space: pre-wrap; line-height: 1.7; padding: 16px 0; border-top: 1px solid #e5e9f0; }
+.muted { color: #8a96a3; text-align: center; padding: 24px 0; }
+.msg { margin-top: 16px; padding: 10px 12px; border-radius: 6px; background: #fdecec; color: #b42318; }
+.msg.ok { background: #e8f5ec; color: #1a7f37; }
+.hidden { display: none !important; }
+footer { text-align: center; color: #6b7785; font-size: 12px; padding: 12px 0 32px; }
+code { background: #e9edf3; padding: 1px 6px; border-radius: 4px; }

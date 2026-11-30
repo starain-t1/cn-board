@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CN Board</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1 id="site-title">CN Board</h1>
+    <p class="sub">클라우드네이티브와운영기술 · 쿠버네티스 게시판</p>
+  </header>
+
+  <main>
+    <!-- 목록 화면 -->
+    <section id="view-list">
+      <div class="toolbar">
+        <span id="count">게시글 0개</span>
+        <button id="btn-new" class="primary">글쓰기</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th class="col-id">번호</th><th>제목</th><th class="col-author">작성자</th><th class="col-date">작성일</th></tr>
+        </thead>
+        <tbody id="post-rows"></tbody>
+      </table>
+      <p id="empty" class="muted hidden">아직 게시글이 없습니다. 첫 글을 작성해 보세요.</p>
+    </section>
+
+    <!-- 상세 화면 -->
+    <section id="view-detail" class="hidden">
+      <h2 id="d-title"></h2>
+      <p class="meta" id="d-meta"></p>
+      <div id="d-content" class="content"></div>
+      <div class="actions">
+        <button id="btn-back">목록</button>
+        <button id="btn-edit">수정</button>
+        <button id="btn-delete" class="danger">삭제</button>
+      </div>
+    </section>
+
+    <!-- 작성/수정 화면 -->
+    <section id="view-form" class="hidden">
+      <h2 id="f-heading">글쓰기</h2>
+      <form id="post-form">
+        <label>제목<input id="f-title" maxlength="200" required /></label>
+        <label id="f-author-wrap">작성자<input id="f-author" maxlength="50" placeholder="익명" /></label>
+        <label>내용<textarea id="f-content" rows="10" required></textarea></label>
+        <div class="actions">
+          <button type="button" id="btn-cancel">취소</button>
+          <button type="submit" class="primary" id="btn-submit">등록</button>
+        </div>
+      </form>
+    </section>
+
+    <p id="msg" class="msg hidden"></p>
+  </main>
+
+  <footer>
+    frontend <code id="fe-ver">-</code> · backend <code id="be-ver">-</code> · DB <code id="db-state">-</code>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

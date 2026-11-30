@@ -1,0 +1,94 @@
+# ===============================================================
+# CI : main 브랜치 push → 테스트 → 이미지 빌드/푸시 → k8s 매니페스트 태그 갱신
+# CD : ArgoCD 가 k8s/ 폴더 변경을 감지해 클러스터에 자동 배포 (GitOps)
+# ===============================================================
+name: CI - build & push
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:           # 봇이 k8s/ 만 바꾼 커밋으로 다시 돌지 않게
+      - "k8s/**"
+      - "argocd/**"
+      - "**.md"
+  workflow_dispatch:        # Actions 탭에서 수동 실행 버튼
+
+permissions:
+  contents: write           # 매니페스트 커밋 & 푸시용
+
+env:
+  IMAGE_PREFIX: starain01   # Docker Hub ID
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Backend 문법 검사 & import 테스트
+        working-directory: backend
+        env:
+          SKIP_INIT_DB: "1"
+        run: |
+          pip install -r requirements.txt
+          python -m py_compile app.py
+          python -c "import app; print('routes:', [r.rule for r in app.app.url_map.iter_rules()])"
+
+  build-and-push:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 이미지 태그 = 커밋 해시 7자리
+        id: vars
+        run: echo "tag=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Docker Hub 로그인
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Backend 이미지 빌드 & 푸시
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          build-args: APP_VERSION=${{ steps.vars.outputs.tag }}
+          tags: |
+            ${{ env.IMAGE_PREFIX }}/board-backend:${{ steps.vars.outputs.tag }}
+            ${{ env.IMAGE_PREFIX }}/board-backend:latest
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Frontend 이미지 빌드 & 푸시
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          build-args: APP_VERSION=${{ steps.vars.outputs.tag }}
+          tags: |
+            ${{ env.IMAGE_PREFIX }}/board-frontend:${{ steps.vars.outputs.tag }}
+            ${{ env.IMAGE_PREFIX }}/board-frontend:latest
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+      - name: k8s 매니페스트 이미지 태그 갱신 → Git 푸시 (ArgoCD 가 감지)
+        env:
+          TAG: ${{ steps.vars.outputs.tag }}
+        run: |
+          sed -i -E "s#(image: ${IMAGE_PREFIX}/board-backend):.*#\1:${TAG}#"  k8s/20-backend.yaml
+          sed -i -E "s#(image: ${IMAGE_PREFIX}/board-frontend):.*#\1:${TAG}#" k8s/30-frontend.yaml
+          git diff -- k8s/
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add k8s/
+          git commit -m "deploy: image tag ${TAG} [skip ci]" || { echo "변경 없음"; exit 0; }
+          git push

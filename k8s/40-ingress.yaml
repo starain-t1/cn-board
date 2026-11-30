@@ -1,0 +1,23 @@
+# ---------------------------------------------------------------
+# Ingress : 9주차에 helm 으로 설치한 nginx ingress controller 사용
+#   브라우저 → (metallb EXTERNAL-IP) → ingress → frontend-svc
+#   frontend 의 nginx 가 /api/* 를 backend-svc 로 다시 프록시
+# ingressClassName 은 `kubectl get ingressclass` 결과와 같아야 함
+# ---------------------------------------------------------------
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: board-ingress
+  namespace: board
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend-svc
+                port:
+                  number: 80

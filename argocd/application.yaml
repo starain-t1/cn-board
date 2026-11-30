@@ -1,0 +1,25 @@
+# ---------------------------------------------------------------
+# ArgoCD Application
+#   GitHub 저장소의 k8s/ 폴더 = 클러스터의 원하는 상태 (Single Source of Truth)
+#   변경 감지 시 자동 Sync, 수동으로 바꾼 리소스는 자동 복구(selfHeal)
+# ---------------------------------------------------------------
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cn-board
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/starain-t1/cn-board.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: board
+  syncPolicy:
+    automated:
+      prune: true       # Git 에서 지운 리소스는 클러스터에서도 삭제
+      selfHeal: true    # kubectl 로 직접 바꾼 내용은 Git 상태로 되돌림
+    syncOptions:
+      - CreateNamespace=true

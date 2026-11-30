@@ -1,0 +1,32 @@
+# 로컬(도커만 있는 환경)에서 쿠버네티스 올리기 전에 빠르게 동작 확인용
+#   docker compose up -d --build   →  http://127.0.0.1:8080
+# 서비스 이름을 k8s Service 이름과 똑같이 맞춰서 nginx 설정을 그대로 재사용
+services:
+  postgres-svc:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: board
+      POSTGRES_USER: board
+      POSTGRES_PASSWORD: board1234
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend-svc:
+    build: ./backend
+    environment:
+      DB_HOST: postgres-svc
+      DB_NAME: board
+      DB_USER: board
+      DB_PASSWORD: board1234
+    depends_on:
+      - postgres-svc
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend-svc
+
+volumes:
+  pgdata:
