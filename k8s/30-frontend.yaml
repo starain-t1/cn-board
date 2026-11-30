@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: starain01/board-frontend:latest
+          image: starain01/board-frontend:388dbdd
           ports:
             - containerPort: 80
           readinessProbe:

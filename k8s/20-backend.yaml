@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: starain01/board-backend:latest
+          image: starain01/board-backend:388dbdd
           ports:
             - containerPort: 5000
           env:
